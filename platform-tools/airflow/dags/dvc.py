@@ -8,7 +8,7 @@ from airflow.providers.standard.operators.python import PythonOperator
 
 RAW_BUCKET    = "devopscube-data-lake"
 RAW_KEY       = "employee_attrition.csv"
-GIT_REPO      = "github.com/techiescamp/mlops-for-devops-development.git"
+GIT_REPO      = "github.com/rakshit1806/mlops-for-devops.git"
 GIT_BRANCH    = "main"
 CLONE_DIR     = "/tmp/dvc-repo"
 WORK_DIR      = "/tmp/dvc-repo/airflow"

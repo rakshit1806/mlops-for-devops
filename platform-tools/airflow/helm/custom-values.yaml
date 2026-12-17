@@ -3,7 +3,7 @@ executor: KubernetesExecutor
 dags:
   gitSync:
     enabled: true
-    repo: https://github.com/techiescamp/mlops-for-devops-dev.git
+    repo: https://github.com/rakshit1806/mlops-for-devops
     branch: main
     subPath: "phase-2-enterprise-setup/airflow/dags"
     period: 60s
