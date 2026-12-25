@@ -7,7 +7,7 @@ from kubernetes.client import models as k8s
 GIT_REPO = "https://github.com/rakshit1806/mlops-for-devops.git"
 GIT_BRANCH = "main"
 DVC_DATA_FILE = "phase-1-local-dev/datasets/employee_attrition.csv"
-DVC_IMAGE = "techiescamp/airflow-dvc-worker:v2.0.0"
+DVC_IMAGE = "rakshit1806/airflow-dvc-worker:v2.0.1"
 
 GIT_SECRET = k8s.V1EnvFromSource(
     secret_ref=k8s.V1SecretEnvSource(name="git-credentials")
