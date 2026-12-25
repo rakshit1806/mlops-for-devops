@@ -153,6 +153,9 @@ DVC_DATA_FILE = os.environ["DVC_DATA_FILE"]
 SHARED_DIR    = os.environ["SHARED_DIR"]
 RUN_DATE      = os.environ["RUN_DATE"]
 GIT_BRANCH    = os.environ["GIT_BRANCH"]
+GIT_REPO      = os.environ["GIT_REPO"]
+GIT_USERNAME  = os.environ["GIT_SYNC_USERNAME"]
+GIT_TOKEN     = os.environ["GIT_SYNC_PASSWORD"]
 
 def run(cmd, cwd=None):
     result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
@@ -171,7 +174,10 @@ print("=== Task 3: DVC Push + Git Commit ===")
 dvc_cmd("add", DVC_DATA_FILE, cwd=SHARED_DIR)
 dvc_cmd("push", cwd=SHARED_DIR)
 
-# Git commit and push
+# Git commit and push (origin must use token; clone URL from Task 1 is not authenticated)
+auth_remote = GIT_REPO.replace("https://", f"https://{GIT_USERNAME}:{GIT_TOKEN}@")
+run(["git", "remote", "set-url", "origin", auth_remote], cwd=SHARED_DIR)
+
 run(["git", "add", "."], cwd=SHARED_DIR)
 
 diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=SHARED_DIR)
