@@ -1,13 +1,13 @@
 apiVersion: "serving.kserve.io/v1beta1"
 kind: "InferenceService"
 metadata:
-  name: employee-attrition
+  name: employee-depletion
   namespace: default
 spec:
   predictor:
     containers:
       - name: kserve-container
-        image: techiescamp/attrition-inference:1.0.0
+        image: rakshit1806/employee-depletion-inference:1.0.1
         ports:
           - containerPort: 8080
             protocol: TCP

@@ -15,12 +15,12 @@ spec:
     spec:
       containers:
         - name: prediction-frontend
-          image: techiescamp/attrition-frontend:1.0.0
+          image: rakshit1806/employee-depletion-frontend:1.0.1
           ports:
             - containerPort: 5000
           env:
             - name: MODEL_ENDPOINT
-              value: "http://employee-attrition-predictor.default.svc.cluster.local:80/predict"
+              value: "http://employee-depletion-predictor.default.svc.cluster.local:80/predict"
 
 ---
 

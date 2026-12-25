@@ -1,0 +1,27 @@
+# kind cluster for Phase 1 (KServe + prediction frontend).
+#
+# NOT a Kubernetes manifest — do NOT run: kubectl apply -f kind-config.yaml
+# Use only with the kind CLI when creating the cluster.
+#
+# Maps host localhost:31010 → cluster NodePort 31010 (see deployment.yaml).
+# Without this, kind does not expose NodePort on your machine; you'd need kubectl port-forward.
+#
+# Create cluster (from this directory):
+#   kind create cluster --name mlops-1797487097 --config kind-config.yaml
+#
+# Recreate an existing cluster (destructive):
+#   kind delete cluster --name mlops-1797487097
+#   kind create cluster --name mlops-1797487097 --config kind-config.yaml
+#
+# Then run: ./setup-kserve-kind.sh  (from this directory)
+# And apply: kubectl apply -f inference.yaml -f deployment.yaml
+# UI: http://localhost:31010
+#
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 31010
+        hostPort: 31010
+        protocol: TCP
