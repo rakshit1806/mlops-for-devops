@@ -9,6 +9,10 @@ GIT_BRANCH = "main"
 DVC_DATA_FILE = "phase-1-local-dev/datasets/employee_attrition.csv"
 DVC_IMAGE = "rakshit1806/airflow-dvc-worker:v2.0.1"
 
+AWS_SECRET = k8s.V1EnvFromSource(
+    secret_ref=k8s.V1SecretEnvSource(name="aws-dvc-creds")
+)
+
 GIT_SECRET = k8s.V1EnvFromSource(
     secret_ref=k8s.V1SecretEnvSource(name="git-credentials")
 )
@@ -210,7 +214,7 @@ with DAG(
         image_pull_policy="Always",
         service_account_name="airflow-dvc-sa",
         container_resources=RESOURCES,
-        env_from=[GIT_SECRET],
+        env_from=[GIT_SECRET, AWS_SECRET],
         env_vars=COMMON_ENV,
         volumes=[SHARED_VOLUME],
         volume_mounts=[SHARED_VOLUME_MOUNT],
@@ -232,6 +236,7 @@ with DAG(
         image_pull_policy="Always",
         service_account_name="airflow-dvc-sa",
         container_resources=RESOURCES,
+        env_from=[AWS_SECRET],
         env_vars=COMMON_ENV,
         volumes=[SHARED_VOLUME],
         volume_mounts=[SHARED_VOLUME_MOUNT],
@@ -253,7 +258,7 @@ with DAG(
         image_pull_policy="Always",
         service_account_name="airflow-dvc-sa",
         container_resources=RESOURCES,
-        env_from=[GIT_SECRET],
+        env_from=[GIT_SECRET, AWS_SECRET],
         env_vars=COMMON_ENV,
         volumes=[SHARED_VOLUME],
         volume_mounts=[SHARED_VOLUME_MOUNT],
