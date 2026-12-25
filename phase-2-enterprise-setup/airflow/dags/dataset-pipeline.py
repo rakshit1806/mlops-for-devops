@@ -47,13 +47,21 @@ COMMON_ENV = {
 # =============================================================================
 TASK1_SCRIPT = '''
 import os, subprocess, shutil
+from urllib.parse import quote
 
 GIT_REPO     = os.environ["GIT_REPO"]
 GIT_BRANCH   = os.environ["GIT_BRANCH"]
 SHARED_DIR   = os.environ["SHARED_DIR"]
-GIT_USERNAME = os.environ["GIT_SYNC_USERNAME"]
-GIT_TOKEN    = os.environ["GIT_SYNC_PASSWORD"]
 CSV_SOURCE   = os.environ["DVC_DATA_FILE"]
+
+def git_token():
+    token = (os.environ.get("GIT_SYNC_PASSWORD") or os.environ.get("GITSYNC_PASSWORD") or "").strip()
+    if not token:
+        raise RuntimeError("Git token not set (GIT_SYNC_PASSWORD / GITSYNC_PASSWORD)")
+    return token
+
+def authenticated_repo_url(repo_url):
+    return repo_url.replace("https://", f"https://x-access-token:{quote(git_token(), safe='')}@")
 
 def run(cmd, cwd=None):
     result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
@@ -76,8 +84,7 @@ for item in os.listdir(SHARED_MOUNT):
     shutil.rmtree(item_path) if os.path.isdir(item_path) else os.remove(item_path)
 
 # Clone repo
-repo_url = GIT_REPO.replace("https://", f"https://{GIT_USERNAME}:{GIT_TOKEN}@")
-run(["git", "clone", "-b", GIT_BRANCH, repo_url, SHARED_DIR])
+run(["git", "clone", "-b", GIT_BRANCH, authenticated_repo_url(GIT_REPO), SHARED_DIR])
 run(["git", "config", "user.email", "airflow@devopscube.com"], cwd=SHARED_DIR)
 run(["git", "config", "user.name", "Airflow"], cwd=SHARED_DIR)
 
@@ -148,14 +155,22 @@ print("=== Task 2 Complete ===")
 # =============================================================================
 TASK3_SCRIPT = '''
 import os, subprocess, sys, shutil
+from urllib.parse import quote
 
 DVC_DATA_FILE = os.environ["DVC_DATA_FILE"]
 SHARED_DIR    = os.environ["SHARED_DIR"]
 RUN_DATE      = os.environ["RUN_DATE"]
 GIT_BRANCH    = os.environ["GIT_BRANCH"]
 GIT_REPO      = os.environ["GIT_REPO"]
-GIT_USERNAME  = os.environ["GIT_SYNC_USERNAME"]
-GIT_TOKEN     = os.environ["GIT_SYNC_PASSWORD"]
+
+def git_token():
+    token = (os.environ.get("GIT_SYNC_PASSWORD") or os.environ.get("GITSYNC_PASSWORD") or "").strip()
+    if not token:
+        raise RuntimeError("Git token not set (GIT_SYNC_PASSWORD / GITSYNC_PASSWORD)")
+    return token
+
+def authenticated_repo_url(repo_url):
+    return repo_url.replace("https://", f"https://x-access-token:{quote(git_token(), safe='')}@")
 
 def run(cmd, cwd=None):
     result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
@@ -174,9 +189,9 @@ print("=== Task 3: DVC Push + Git Commit ===")
 dvc_cmd("add", DVC_DATA_FILE, cwd=SHARED_DIR)
 dvc_cmd("push", cwd=SHARED_DIR)
 
-# Git commit and push (origin must use token; clone URL from Task 1 is not authenticated)
-auth_remote = GIT_REPO.replace("https://", f"https://{GIT_USERNAME}:{GIT_TOKEN}@")
-run(["git", "remote", "set-url", "origin", auth_remote], cwd=SHARED_DIR)
+# Git commit and push (origin must use token; stored remote URL has no credentials)
+print(f"Configuring git push auth (token length {len(git_token())})")
+run(["git", "remote", "set-url", "origin", authenticated_repo_url(GIT_REPO)], cwd=SHARED_DIR)
 
 run(["git", "add", "."], cwd=SHARED_DIR)
 
